@@ -1,0 +1,22 @@
+const RATE = 195583; // курс * 100000
+
+function toEuro(bgnCents) {
+  return Math.round((bgnCents * 100000) / RATE);
+}
+
+function toBgn(eurCents) {
+  return Math.round((eurCents * RATE) / 100000);
+}
+
+function breakdown(amountCents, units) {
+  const result = [];
+  let remaining = amountCents;
+  for (const unit of units) {
+    const count = Math.floor(remaining / unit.value);
+    if (count > 0) {
+      result.push(`${count} × ${unit.label}`);
+      remaining -= count * unit.value;
+    }
+  }
+  return result;
+}

@@ -1,0 +1,57 @@
+const bgnInput = document.getElementById("bgn");
+const eurInput = document.getElementById("eur");
+const changeBox = document.getElementById("receiptText");
+const confirmBtn = document.getElementById("confirm");
+const receiptBox = document.getElementById("receipt");
+
+const EUR_UNITS = [
+  { label: "50 €", value: 5000 }, { label: "20 €", value: 2000 },
+  { label: "10 €", value: 1000 }, { label: "5 €", value: 500 },
+  { label: "2 €", value: 200 }, { label: "1 €", value: 100 },
+  { label: "0.50 €", value: 50 }, { label: "0.20 €", value: 20 },
+  { label: "0.10 €", value: 10 }, { label: "0.05 €", value: 5 },
+  { label: "0.02 €", value: 2 }, { label: "0.01 €", value: 1 }
+];
+
+bgnInput.addEventListener("input", () => {
+  const cents = Math.round(parseFloat(bgnInput.value || 0) * 100);
+  const eur = toEuro(cents);
+  eurInput.value = (eur / 100).toFixed(2);
+});
+
+eurInput.addEventListener("input", () => {
+  const cents = Math.round(parseFloat(eurInput.value || 0) * 100);
+  const bgn = toBgn(cents);
+  bgnInput.value = (bgn / 100).toFixed(2);
+});
+
+confirmBtn.addEventListener("click", () => {
+  const bgn = parseFloat(bgnInput.value);
+  const eur = parseFloat(eurInput.value);
+  if (!bgn || !eur) return;
+  const now = new Date();
+  const date = now.toLocaleDateString("bg-BG");
+  const time = now.toLocaleTimeString("bg-BG");
+  const eurCents = Math.round(eur * 100);
+  const items = breakdown(eurCents, EUR_UNITS);
+
+  receiptBox.classList.remove("hidden");
+  changeBox.textContent = `
+КАСОВ БОН
+--------------------
+Дата: ${date}
+Час: ${time}
+
+Лева: ${bgn.toFixed(2)} BGN
+Евро: ${eur.toFixed(2)} EUR
+
+Ресто:
+${items.join("\n")}
+
+Курс: 1 EUR = 1.95583 BGN
+--------------------
+БЛАГОДАРИМ ВИ
+  `;
+});
+
+function printReceipt() { window.print(); }
